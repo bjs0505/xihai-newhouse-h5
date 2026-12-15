@@ -253,6 +253,12 @@ img{max-width:100%;display:block}
   transition:transform .2s ease;-webkit-user-select:none;user-select:none}
 .lb-img.zoomed{max-width:none;cursor:zoom-out}
 .lb-hint{text-align:center;color:rgba(255,255,255,.5);font-size:11px;padding:10px 0 14px;flex-shrink:0}
+
+/* ===== 层级返回动画 ===== */
+@keyframes pageBackIn{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+@keyframes pagePushIn{from{opacity:0;transform:translateX(-38px)}to{opacity:1;transform:none}}
+.page.back-in{animation:pageBackIn .24s cubic-bezier(.22,.61,.36,1)}
+.page.push-in{animation:pagePushIn .24s cubic-bezier(.22,.61,.36,1)}
 </style>
 </head>
 <body>
@@ -659,6 +665,13 @@ function showPage(page){
   $$('.nav-item').forEach(function(n){n.classList.remove('active')});
   var nav=$$('.nav-item[data-page="'+page+'"]');if(nav.length)nav[0].classList.add('active');
   if(currentState.page && currentState.page !== page) pageHistory.push(currentState.page);
+  if(page==='detail'){
+    var _dp=$('#page-detail');
+    _dp.classList.remove('back-in');
+    void _dp.offsetWidth;
+    _dp.classList.add('push-in');
+    _dp.addEventListener('animationend',function(){_dp.classList.remove('push-in')},{once:true});
+  }
   currentState.page=page;
   window.scrollTo(0,0);
   if(page==='map'&&currentState.map){setTimeout(function(){currentState.map.resize()},100)}
@@ -667,8 +680,11 @@ function showPage(page){
 function goBack(){
   var prev = pageHistory.pop();
   if(!prev) prev = 'home';
-  $$('.page').forEach(function(p){p.classList.remove('active')});
-  $('#page-'+prev).classList.add('active');
+  $$('.page').forEach(function(p){p.classList.remove('active','back-in','push-in')});
+  var _pg=$('#page-'+prev);
+  _pg.classList.add('active');
+  _pg.classList.add('back-in');
+  _pg.addEventListener('animationend',function(){_pg.classList.remove('back-in')},{once:true});
   $$('.nav-item').forEach(function(n){n.classList.remove('active')});
   var nav=$$('.nav-item[data-page="'+prev+'"]');if(nav.length)nav[0].classList.add('active');
   currentState.page=prev;
@@ -1488,6 +1504,65 @@ var Lightbox=(function(){
 })();
 function openLightbox(src,cap){Lightbox.open(src,cap);}
 
+// ===== 触屏：从右向左滑 = 返回上一层 =====
+var SwipeBack=(function(){
+  var sx=0,sy=0,st=0,tracking=false,horizontal=false;
+  function lbOpen(){var b=document.getElementById('lightbox');return !!(b&&b.classList.contains('active'));}
+  function inHScroll(el){
+    while(el&&el!==document.body){
+      if(el.scrollWidth>el.clientWidth+4){
+        var ox=getComputedStyle(el).overflowX;
+        if(ox==='auto'||ox==='scroll')return true;
+      }
+      el=el.parentElement;
+    }
+    return false;
+  }
+  function onStart(e){
+    if(e.touches.length!==1)return;
+    var t=e.touches[0];
+    var el=e.target;
+    if(el&&el.closest&&el.closest('input[type=range]'))return;   // 拖动滑块不拦截
+    sx=t.clientX;sy=t.clientY;st=Date.now();
+    tracking=(t.clientX>=window.innerWidth*0.40);                   // 仅右侧起手
+    horizontal=false;
+  }
+  function onMove(e){
+    if(!tracking||e.touches.length!==1)return;
+    var t=e.touches[0];
+    var dx=t.clientX-sx,dy=t.clientY-sy;
+    if(!horizontal){
+      if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){tracking=false;return;}  // 纵向滚动，放弃
+      if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.25){
+        horizontal=(dx<0);                                           // 只认从右向左
+        if(horizontal&&e.cancelable)e.preventDefault();              // 阻断原生前进/退出手势
+      }
+    }
+    if(horizontal&&e.cancelable)e.preventDefault();
+  }
+  function onEnd(e){
+    if(!tracking)return;
+    var dx=0,dy=0;
+    if(e.changedTouches.length===1){dx=e.changedTouches[0].clientX-sx;dy=e.changedTouches[0].clientY-sy;}
+    var ok=horizontal&&dx<-50&&Math.abs(dx)>Math.abs(dy)*1.3&&(Date.now()-st)<900;
+    tracking=false;horizontal=false;
+    if(!ok)return;
+    goBackLayer();
+  }
+  function goBackLayer(){
+    if(lbOpen()){Lightbox.close();return;}          // 顶层是原图浮层 → 先关浮层
+    if(currentState.page==='detail'){goBack();return;} // 详情页 → 回上一页
+    // 已在根页面：无上一层可退，仅保持不退出站点
+  }
+  function init(){
+    document.addEventListener('touchstart',onStart,{passive:true});
+    document.addEventListener('touchmove',onMove,{passive:false});
+    document.addEventListener('touchend',onEnd,{passive:true});
+    document.addEventListener('touchcancel',function(){tracking=false;horizontal=false;},{passive:true});
+  }
+  return {init:init,goBackLayer:goBackLayer};
+})();
+
 // ===== EVENT LISTENERS =====
 document.addEventListener('DOMContentLoaded',function(){
   // Nav
@@ -1572,6 +1647,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
   // Init
   Lightbox.init();
+  SwipeBack.init();
   initMatch();
   initFilter();
   updateHome();
