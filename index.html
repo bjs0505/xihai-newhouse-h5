@@ -1518,13 +1518,18 @@ var SwipeBack=(function(){
     }
     return false;
   }
+  function inMapArea(el){
+    return !!(el&&el.closest&&(el.closest('#amap')||el.closest('.amap-container')||el.closest('.amap-marker')));
+  }
   function onStart(e){
     if(e.touches.length!==1)return;
     var t=e.touches[0];
     var el=e.target;
     if(el&&el.closest&&el.closest('input[type=range]'))return;   // 拖动滑块不拦截
+    if(inMapArea(el))return;                                      // 地图拖动不拦截
+    if(inHScroll(el))return;                                      // 横向滚动容器不拦截
     sx=t.clientX;sy=t.clientY;st=Date.now();
-    tracking=(t.clientX>=window.innerWidth*0.40);                   // 仅右侧起手
+    tracking=true;                                                // 任意位置起手，向左滑即返回
     horizontal=false;
   }
   function onMove(e){
@@ -1544,7 +1549,7 @@ var SwipeBack=(function(){
     if(!tracking)return;
     var dx=0,dy=0;
     if(e.changedTouches.length===1){dx=e.changedTouches[0].clientX-sx;dy=e.changedTouches[0].clientY-sy;}
-    var ok=horizontal&&dx<-50&&Math.abs(dx)>Math.abs(dy)*1.3&&(Date.now()-st)<900;
+    var ok=horizontal&&dx<-55&&Math.abs(dx)>Math.abs(dy)*1.35&&(Date.now()-st)<800;
     tracking=false;horizontal=false;
     if(!ok)return;
     goBackLayer();
