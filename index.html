@@ -267,7 +267,8 @@ img{max-width:100%;display:block}
 <div class="home-section-count"><span id="project-count">106</span>个</div>
 </div>
 <div class="sort-bar" id="sort-bar">
-<div class="sort-item active" data-sort="inventory">库存最多</div>
+<div class="sort-item active" data-sort="platform">平台顺序</div>
+<div class="sort-item" data-sort="inventory">库存最多</div>
 <div class="sort-item" data-sort="priceAsc">价格↑</div>
 <div class="sort-item" data-sort="priceDesc">价格↓</div>
 <div class="sort-item" data-sort="areaAsc">面积↑</div>
@@ -595,7 +596,7 @@ try{var _dv=parseInt(localStorage.getItem('admin_data_version')||'0',10);if(_dv<
 // ===== STATE =====
 var currentState = {
   page: 'home',
-  sort: 'inventory',
+  sort: 'platform',
   search: '',
   filterDistricts: [],
   filterPrice: [],
@@ -703,7 +704,8 @@ function renderProjectList(projects){
 
 function sortProjects(projects,sort){
   var arr=projects.slice();
-  if(sort==='inventory')arr.sort(function(a,b){return b.inventory-a.inventory});
+  if(sort==='platform')arr.sort(function(a,b){return a.id-b.id});
+  else if(sort==='inventory')arr.sort(function(a,b){return b.inventory-a.inventory});
   else if(sort==='priceAsc')arr.sort(function(a,b){return (a.priceNum||0)-(b.priceNum||0)});
   else if(sort==='priceDesc')arr.sort(function(a,b){return (b.priceNum||0)-(a.priceNum||0)});
   else if(sort==='areaAsc')arr.sort(function(a,b){return (a.areaMin||0)-(b.areaMin||0)});
@@ -1275,7 +1277,7 @@ function getFilteredProjects(){
 
 function applyFilter(){
   var results=getFilteredProjects();
-  var sorted=sortProjects(results,'inventory');
+  var sorted=sortProjects(results,'platform');
   
   var html='<div class="header"><h1><span class="logo">⚙️</span>筛选结果</h1><div class="subtitle">共 '+results.length+' 个项目</div></div>';
   html+='<div style="padding:12px">';
