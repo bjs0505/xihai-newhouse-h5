@@ -259,6 +259,47 @@ img{max-width:100%;display:block}
 @keyframes pagePushIn{from{opacity:0;transform:translateX(-38px)}to{opacity:1;transform:none}}
 .page.back-in{animation:pageBackIn .24s cubic-bezier(.22,.61,.36,1)}
 .page.push-in{animation:pagePushIn .24s cubic-bezier(.22,.61,.36,1)}
+
+/* ===== 其他（特价房 / 以旧换新 / 特殊产品） ===== */
+.other-tabs{display:flex;gap:8px;padding:10px 12px;position:sticky;top:0;background:#fff;
+  border-bottom:1px solid var(--border);z-index:60;box-shadow:0 2px 6px rgba(0,0,0,.03)}
+.other-tab{flex:1;min-width:82px;text-align:center;padding:8px 4px;border-radius:8px;background:var(--bg);
+  color:var(--text2);font-size:13px;font-weight:600;border:1px solid var(--border);cursor:pointer;transition:.2s}
+.other-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.otab-count{font-size:11px;opacity:.75;margin-left:3px}
+.other-sub{display:flex;gap:6px;padding:10px 12px 0;overflow-x:auto}
+.other-chip{flex-shrink:0;padding:5px 12px;border-radius:14px;background:#fff;border:1px solid var(--border);
+  font-size:12px;color:var(--text2);cursor:pointer}
+.other-chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.other-group{margin:12px 12px 0}
+.other-group-title{display:flex;align-items:center;justify-content:space-between;font-size:14px;
+  font-weight:700;margin-bottom:8px;padding-left:2px}
+.other-count{font-size:11px;color:var(--text3);font-weight:500}
+.unit-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px}
+.unit-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.unit-name{font-size:15px;font-weight:700;color:var(--text)}
+.unit-price{font-size:15px;font-weight:700;color:#ff4d4f;flex-shrink:0}
+.unit-meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.unit-meta span{font-size:11px;padding:2px 8px;border-radius:5px;background:var(--primary-light);color:var(--primary)}
+.unit-meta span.mono{background:#f5f6f8;color:var(--text2);font-family:ui-monospace,Menlo,Consolas,monospace}
+.unit-remark{font-size:12px;color:var(--text3);line-height:1.55;margin-top:8px;
+  padding-top:8px;border-top:1px dashed var(--border)}
+.spec-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px}
+.spec-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.spec-name{font-size:15px;font-weight:700}
+.spec-price{font-size:14px;font-weight:700;color:var(--primary);flex-shrink:0}
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:8px;font-size:12px}
+.spec-grid .k{color:var(--text3)}
+.spec-grid .v{color:var(--text);font-weight:600;word-break:break-all}
+.spec-badge{margin-top:9px;padding:7px 9px;border-radius:8px;font-size:12px;line-height:1.5}
+.badge-sea{background:#e6f7ff;color:#0958d9}
+.badge-metro{background:#f6ffed;color:#389e0d}
+.badge-school{background:#fff7e6;color:#d46b08}
+.badge-trade{background:#f6ffed;color:#389e0d}
+.other-note{background:#f0f5ff;border:1px solid #d6e4ff;border-radius:10px;padding:11px 12px;
+  font-size:12px;color:#4b5563;line-height:1.65;margin:12px}
+.other-empty{text-align:center;color:var(--text3);font-size:13px;padding:40px 0}
+.other-sec-title{font-size:14px;font-weight:700;margin:16px 12px 8px;display:flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>
@@ -576,6 +617,21 @@ img{max-width:100%;display:block}
 </div>
 </div>
 
+
+<!-- ===== OTHER PAGE ===== -->
+<div id="page-other" class="page">
+<div class="header">
+<h1><span class="logo">📚</span>其他</h1>
+<div class="subtitle">西海岸特价房 · 以旧换新楼盘 · 特殊产品合集</div>
+</div>
+<div class="other-tabs" id="other-tabs">
+<div class="other-tab active" data-otab="units">特价房<span class="otab-count" id="oc-units"></span></div>
+<div class="other-tab" data-otab="tradein">以旧换新<span class="otab-count" id="oc-tradein"></span></div>
+<div class="other-tab" data-otab="special">特殊产品<span class="otab-count" id="oc-special"></span></div>
+</div>
+<div id="other-body"></div>
+</div>
+
 <!-- ===== DETAIL PAGE ===== -->
 <div id="page-detail" class="page">
 <div class="detail-header">
@@ -605,6 +661,10 @@ img{max-width:100%;display:block}
 <div class="nav-item" data-page="map">
 <span class="nav-icon">📍</span>
 <span class="nav-label">地图找房</span>
+</div>
+<div class="nav-item" data-page="other">
+<span class="nav-icon">📚</span>
+<span class="nav-label">其他</span>
 </div>
 </nav>
 
@@ -676,6 +736,7 @@ function showPage(page){
   window.scrollTo(0,0);
   if(page==='map'&&currentState.map){setTimeout(function(){currentState.map.resize()},100)}
   if(page==='map'&&!currentState.map){initMap()}
+  if(page==='other'){renderOther()}
 }
 function goBack(){
   var prev = pageHistory.pop();
@@ -1568,6 +1629,109 @@ var SwipeBack=(function(){
   return {init:init,goBackLayer:goBackLayer};
 })();
 
+
+// ===== 其他（特价房 / 以旧换新 / 特殊产品） =====
+var OTHER_DATA = {"units":{"total":76,"districts":[{"name":"灵山湾","count":23,"items":[{"d":"灵山湾","n":"仟和湾德府","no":"3-2-1302","a":"124.69","p":"高层","t":"141万","r":""},{"d":"灵山湾","n":"和达云顶","no":"14-1-102","a":"165.3","p":"下叠","t":"236万","r":"送地下，送院子"},{"d":"灵山湾","n":"仟和湾德府","no":"3-1-403","a":"140.04","p":"高层","t":"157万","r":""},{"d":"灵山湾","n":"金地华悦","no":"4-1-x01","a":"132","p":"高层","t":"151.9万","r":"区府旁品质现房"},{"d":"灵山湾","n":"海信灵山国际","no":"A-308","a":"114.34","p":"写字楼","t":"57.5万","r":"低总价办公资产"},{"d":"灵山湾","n":"海信灵山国际","no":"A-503","a":"110.1","p":"写字楼","t":"91.8万","r":""},{"d":"灵山湾","n":"海信灵山国际","no":"B-402","a":"99.8","p":"写字楼","t":"51.9万","r":""},{"d":"灵山湾","n":"中交海发山海大观","no":"2/2/3302","a":"135.6","p":"高层","t":"134万","r":"单价不过万"},{"d":"灵山湾","n":"中交海发山海大观","no":"2/1/2402","a":"115.78","p":"高层","t":"135万","r":""},{"d":"灵山湾","n":"中交海发山海大观","no":"2-2-602","a":"135.6","p":"高层","t":"136万","r":""},{"d":"灵山湾","n":"海月星湾","no":"18层","a":"119","p":"小高","t":"162万","r":"性价比超高，单价不足11000"},{"d":"灵山湾","n":"海月星湾","no":"11层","a":"151.25","p":"小高","t":"196万","r":""},{"d":"灵山湾","n":"海月星湾","no":"3层","a":"171.79","p":"小高","t":"197万","r":""},{"d":"灵山湾","n":"兴健华章","no":"3-1-201","a":"122.68","p":"小高","t":"120万","r":"6.30交付，交付在即，房源有限"},{"d":"灵山湾","n":"兴健华章","no":"12-2-401","a":"120.2","p":"小高","t":"107万","r":""},{"d":"灵山湾","n":"兴健华章","no":"2-1-202","a":"118.5","p":"小高","t":"110万","r":""},{"d":"灵山湾","n":"和达珺山","no":"17-104","a":"188.02","p":"联排","t":"349万","r":"唐宋园林景观，墅常有，珺山无几"},{"d":"灵山湾","n":"和达珺山","no":"25-3-502","a":"167.77","p":"上叠","t":"229万","r":""},{"d":"灵山湾","n":"华新园爱乐之城","no":"3F","a":"109.75","p":"洋房","t":"82.3万","r":"低总价洋房产品+"},{"d":"灵山湾","n":"华新园爱乐之城","no":"22-4-301","a":"158.41","p":"上叠","t":"198万","r":""},{"d":"灵山湾","n":"华新园爱乐之城","no":"22-3-102","a":"164.12","p":"下叠","t":"238万","r":""},{"d":"灵山湾","n":"灵山湾龙玺","no":"10-104","a":"192.4","p":"别墅","t":"378万","r":"灵山湾芯瞰海别墅"},{"d":"灵山湾","n":"灵山湾龙玺","no":"38-2-402","a":"195","p":"大平层","t":"265万","r":"灵山湾芯瞰海大平层"}]},{"name":"胶南","count":17,"items":[{"d":"胶南","n":"琅琊台家园","no":"37-2-101","a":"101.75","p":"小高","t":"60.9万","r":"老城区低总价新房现房"},{"d":"胶南","n":"琅琊台家园","no":"37-1-801","a":"108.67","p":"小高","t":"72.1万","r":""},{"d":"胶南","n":"山钢地产悦和山海","no":"1-1-301","a":"143.88","p":"叠拼（送车位）","t":"151.6万","r":"悦和花街旁，高层价格买叠拼，亲海现房叠墅"},{"d":"胶南","n":"城发灵湾瑞城","no":"22-X-X02","a":"142.19","p":"洋房","t":"179.9万","r":""},{"d":"胶南","n":"城发灵湾瑞城","no":"26-X-X01","a":"131.27","p":"洋房","t":"168.6万","r":""},{"d":"胶南","n":"城发灵湾瑞城","no":"26-X-X02","a":"114.99","p":"洋房","t":"138.7万","r":""},{"d":"胶南","n":"城发灵湾瑞城","no":"27-X-X01","a":"109.69","p":"洋房","t":"117万","r":""},{"d":"胶南","n":"珠山秀谷御墅","no":"150-1-201","a":"123.92","p":"小高（毛坯）","t":"57.1万","r":"大珠山景区旁，一梯一户元宝户型，养老首选"},{"d":"胶南","n":"融海公馆","no":"13号楼","a":"154.83","p":"下叠","t":"145万","r":"带露台+北院"},{"d":"胶南","n":"融海公馆","no":"13号楼","a":"172.7","p":"上叠","t":"135万","r":"带地下+南院"},{"d":"胶南","n":"华皓星耀","no":"7-1-102","a":"101.01","p":"小高","t":"59.3万","r":"总价6X万买新房，品质刚需，一步到位"},{"d":"胶南","n":"华皓星耀","no":"7-1-301","a":"106.55","p":"小高","t":"65.4万","r":""},{"d":"胶南","n":"华皓星耀","no":"7-1-304","a":"113.72","p":"小高","t":"70.6万","r":""},{"d":"胶南","n":"中绿蔚蓝湾","no":"6-2-1201","a":"103.74","p":"高层","t":"61.7万","r":""},{"d":"胶南","n":"海语东方","no":"40-2-1001","a":"122.19","p":"洋房","t":"104.9万","r":"三期洋房现房，约500米亲海，一梯一户超高得房率，限时送定制化装修"},{"d":"胶南","n":"博观星海","no":"四期1F","a":"116.74","p":"洋房","t":"131.5万","r":"国企实景现房，目送式上下学"},{"d":"胶南","n":"博观星海","no":"五期2F","a":"125.97","p":"高层","t":"141.8万","r":""}]},{"name":"开发区","count":12,"items":[{"d":"开发区","n":"中海半山雲境","no":"4-1-1102","a":"162.65","p":"小高","t":"328.8万","r":"黄岛芯·双名校环绕，央企品质·实景大宅，清盘收官在即！"},{"d":"开发区","n":"润诚天悦华府","no":"2#-1601-1602","a":"200","p":"高层","t":"589万","r":"唐岛湾顶楼大平层，清盘价！超高得房率！"},{"d":"开发区","n":"逸景湾","no":"8-201","a":"240.52","p":"高层","t":"478万","r":""},{"d":"开发区","n":"开投新都樾府","no":"2-X-1102","a":"106.27","p":"洋房","t":"141万","r":"开发区板块稀缺洋房现房"},{"d":"开发区","n":"开投新都樾府","no":"7-X-202","a":"118.44","p":"洋房","t":"157万","r":""},{"d":"开发区","n":"瑞源雲玺国际","no":"3-803","a":"126.48","p":"高层","t":"198.2万","r":"实验中学旁，双地铁口，精装现房"},{"d":"开发区","n":"康大玺樾府","no":"精装","a":"146.6","p":"洋房","t":"264万","r":"吾悦广场旁一口价 真洋房"},{"d":"开发区","n":"康大玺樾府","no":"商铺","a":"26.04","p":"商铺","t":"101万","r":""},{"d":"开发区","n":"瑞源名嘉荷府","no":"东户32层","a":"119平","p":"住宅（工抵特惠）","t":"205万","r":"多数人仰望少数人拥有！工抵特惠价！\n长江路｜唐岛湾｜太小/四中｜50米地铁，全能配套一步到位！"},{"d":"开发区","n":"瑞源名嘉荷府","no":"13-2-XX01","a":"150.89","p":"住宅（工抵特惠）","t":"399万","r":""},{"d":"开发区","n":"瑞源名嘉荷府","no":"10-1-X02","a":"199.67","p":"住宅（工抵特惠）","t":"430万","r":""},{"d":"开发区","n":"瑞源和苑","no":"顶楼","a":"119.37","p":"住宅（工抵特惠）","t":"183万","r":"香江路太行山路四中旁红盘 工抵捡漏中低楼层仅1套 手慢无，速来~"}]},{"name":"辛安","count":9,"items":[{"d":"辛安","n":"山东健康和悦山","no":"11-1-xxxx","a":"117.77","p":"高层","t":"78万","r":"低总价国企三房、准现房、带车位"},{"d":"辛安","n":"山东健康和悦山","no":"11-1-xxxx","a":"106.41","p":"高层","t":"69.2万","r":""},{"d":"辛安","n":"中德绿色恬园","no":"13-2-502","a":"114.85","p":"洋房","t":"121.6万","r":"精装现房，爆款三居特惠秒杀"},{"d":"辛安","n":"中德绿色恬园","no":"13-2-202","a":"114.85","p":"洋房","t":"118.8万","r":"精装现房，爆款三居特惠秒杀"},{"d":"辛安","n":"华新园珠山玥府","no":"15-X-302","a":"158.58","p":"别墅","t":"199.3万","r":"送露台72平，储藏室15平，送车位"},{"d":"辛安","n":"卓越花园","no":"2-1-402","a":"87.5","p":"高层套二","t":"54.9万","r":"现房，下楼小学，初中校车直达"},{"d":"辛安","n":"卓越花园","no":"3-3-1801","a":"100.44","p":"小高套三","t":"67.3万","r":"现房，下楼小学，初中校车直达"},{"d":"辛安","n":"卓越花园","no":"2-1-1102","a":"87.5","p":"高层套二","t":"56.5万","r":"现房，下楼小学，初中校车直达"},{"d":"辛安","n":"卓越花园","no":"3-3-1802","a":"116.29","p":"小高套三","t":"77.9万","r":"现房，下楼小学，初中校车直达"}]},{"name":"薛家岛商圈","count":9,"items":[{"d":"薛家岛商圈","n":"仁洲观海","no":"B1-3-302","a":"111.21","p":"小高","t":"125万","r":"清盘一口价（原价1313858）"},{"d":"薛家岛商圈","n":"仁洲观海","no":"A1-1-3202","a":"120.98","p":"高层","t":"115万","r":"清盘一口价（原价1222670）"},{"d":"薛家岛商圈","n":"仁洲观海","no":"A2-1-3202","a":"122.81","p":"高层","t":"117万","r":"清盘一口价（原价1241165）"},{"d":"薛家岛商圈","n":"仁洲观海","no":"A2-2-2202","a":"102.14","p":"高层","t":"101万","r":"清盘一口价（原价1065950）"},{"d":"薛家岛商圈","n":"尚嘉中心","no":"A2-1801","a":"137.64","p":"小高","t":"168.5万","r":"总经理特批房源，装修全送，此户型仅一套，2026年不再出任何优惠"},{"d":"薛家岛商圈","n":"尚嘉中心","no":"B2-305","a":"122.18","p":"小高","t":"148万","r":"总经理特批房源，装修全送，此户型仅一套，2026年不再出任何优惠"},{"d":"薛家岛商圈","n":"尚嘉中心","no":"A2-302","a":"89.11","p":"小高","t":"105.5万","r":"总经理特批房源，装修全送，此户型仅一套，2026年不再出任何优惠"},{"d":"薛家岛商圈","n":"西海云庐","no":"7-3-10X","a":"212.13","p":"下叠","t":"575万","r":"赠送约70平院子＋约180平负一，双首层设计（一口价）"},{"d":"薛家岛商圈","n":"西海云庐","no":"7-3-30X","a":"207.62","p":"上叠","t":"499万","r":"赠送南向约90平露台＋北向约30平露台（一口价）"}]},{"name":"唐岛湾","count":6,"items":[{"d":"唐岛湾","n":"海信金沙滩","no":"11-602","a":"170.79","p":"洋房","t":"396.8万","r":"金沙滩负公摊纯洋房神盘，终极改善天花板 实景瞰海\"全景舱\"，生活从此分高下"},{"d":"唐岛湾","n":"海信金沙滩","no":"3-601","a":"188.36","p":"洋房","t":"457.2万","r":""},{"d":"唐岛湾","n":"国汇萧山路88号","no":"8-X-402","a":"173.7","p":"上叠别墅","t":"515万","r":"2+2式星空上叠，约20m²全景星空露台，270°环幕观景会客舱，LOW-E巨幕落地窗，区府旁实景现房"},{"d":"唐岛湾","n":"国汇萧山路88号","no":"6-X-302","a":"229.6","p":"上叠别墅","t":"733万","r":"2+2式星空上叠，约20m²全景星空露台，270°环幕观景会客舱，LOW-E巨幕落地窗，区府旁实景现房，限时一口价"},{"d":"唐岛湾","n":"唐岛湾君汇","no":"12-1-901","a":"169.88","p":"高层","t":"381.9万","r":"东边户全明户型，大平层大宽厅"},{"d":"唐岛湾","n":"唐岛湾君汇","no":"9-1-402","a":"197.52","p":"高层","t":"469.6万","r":"中央楼座，三南卧户型，一梯一户"}]}]},"tradein":{"total":4,"note":"以上项目支持用您的二手房或商业资产置换新房。具体置换方案、评估流程和优惠政策请咨询各项目置业顾问。","items":[{"name":"西海云庐","district":"薛家岛","product":"洋房；叠拼；联排","area":"177-270","price":"400-1100万","supported":"二手住宅，商业（商铺，公寓）"},{"name":"唐岛湾君汇","district":"唐岛湾","product":"小高，高层","area":"150-278","price":"340-900万","supported":"二手住宅"},{"name":"福瀛天麓湖","district":"薛家岛","product":"高层","area":"128-322","price":"250-702万","supported":"二手住宅"},{"name":"青岛院子","district":"灵山湾","product":"洋房，别墅","area":"洋房133-148；别墅158-170-220","price":"240-1200万","supported":"二手住宅，商业（商铺，公寓）"}]},"special":{"sea":{"total":18,"items":[{"name":"唐岛湾君汇","product":"高层/小高","area":"150-278","price":"22000-29000","total":"340-900","tag":"是"},{"name":"海信金沙滩","product":"洋房","area":"119/137/143/168/188/260平","price":"23000-32000","total":"278-900万","tag":"是"},{"name":"海信君悦","product":"高层","area":"230平","price":"20000","total":"顶楼450万","tag":"是"},{"name":"瑞源名嘉荷府","product":"高层","area":"110/130/166/174/199/245/367平","price":"26500-28500","total":"抵205-225-272-380万其他300-1100万","tag":"是"},{"name":"瑞源雲玺国际","product":"高层","area":"89/126平","price":"15000-18000（含精装）","total":"89平125万；126平220万","tag":"是"},{"name":"润诚天悦华府","product":"高层","area":"143平样板间/200/223平","price":"–","total":"样板间269万、带车位大平层420-520万","tag":"是"},{"name":"逸景湾","product":"高层","area":"193/240平","price":"–","total":"379-1250万","tag":"是"},{"name":"康大玺樾府","product":"洋房/别墅","area":"洋房147/171/189/208别墅247、297","price":"–","total":"洋房264-660万别墅930-2500万","tag":"是"},{"name":"灵山湾壹号","product":"小高","area":"119","price":"13500","total":"150-180万","tag":"是"},{"name":"灵山湾龙玺","product":"小高/联排","area":"190-215-260-290","price":"小高均价13000；二期联排380万起；三期联排600万起","total":"180-1200万","tag":"是"},{"name":"中交山海大观","product":"高层/小高","area":"115-135-143-160","price":"高层12500 小高14000","total":"140-240","tag":"是"},{"name":"青岛院子","product":"别墅","area":"158-170-222","price":"450万起","total":"450-1100万","tag":"是"},{"name":"中和金岸","product":"商业洋房","area":"213","price":"17000-45000","total":"360-1000万","tag":"是"},{"name":"海语东方","product":"洋房","area":"122-148","price":"8588-8888","total":"105-160","tag":"是"},{"name":"海月星湾","product":"小高","area":"120-150-170","price":"12500","total":"150-230万","tag":"是"},{"name":"仁和湾德府","product":"小高/高层/洋房","area":"127-180平","price":"11600-14500","total":"160-270万","tag":"是"},{"name":"和达云顶","product":"高层/别墅","area":"106-119-165","price":"高层均价9500","total":"90-280万","tag":"是"},{"name":"金地华悦","product":"高层/小高","area":"118-131-143-190","price":"12500","total":"125-260万","tag":"是"}]},"metro":{"total":34,"items":[{"name":"中和金岸","product":"商业洋房","area":"213","price":"17000-45000","total":"360-1000万","tag":"M1新港山路站：999米"},{"name":"西海云庐","product":"洋房/别墅","area":"176-277","price":"25000-35000","total":"390-1100","tag":"M1安子站：790米"},{"name":"尚嘉中心","product":"高层","area":"89-143","price":"12600元","total":"110-200","tag":"M1安子站：300米"},{"name":"国汇萧山路88号","product":"洋房/叠拼","area":"173-270","price":"28000-34000","total":"530万-970万","tag":"M1丁家河站：434米"},{"name":"绿地凤栖澜玥","product":"高层","area":"102-320","price":"14000-20000","total":"171万-468万","tag":"M1薛家岛站：685米"},{"name":"华裕涧麓府邸","product":"洋房/别墅","area":"91-373","price":"13500-29000","total":"128万-1100万","tag":"M1安子站：389米"},{"name":"福瀛天麓湖","product":"高层","area":"128-322","price":"18000-20000","total":"230-702","tag":"M1薛家岛站：614米"},{"name":"长江总部经济中心","product":"写字楼/商铺","area":"47-2100","price":"20000-45000","total":"200-5000","tag":"M1井冈山路站：619米"},{"name":"瑞源名嘉荷府","product":"高层","area":"110/130/166/174/199/245/367平","price":"26500-28500","total":"抵205-225-272-380万其他300-1100万","tag":"M1石油大学50米"},{"name":"瑞源和苑","product":"高层","area":"119平","price":"15000-16900","total":"183-202万","tag":"M13嘉陵江西路站900米"},{"name":"中海天空之境","product":"小高/洋房","area":"134-143-169","price":"20500-26000","total":"270-500万","tag":"M6钱塘江路（青职学院）站700米"},{"name":"珠江熙悦","product":"高层","area":"87-117","price":"14000","total":"120-170","tag":"M1天目山路站：600米"},{"name":"海信墨香居","product":"小高/洋房","area":"143","price":"20500","total":"269-305万","tag":"M6钱塘江路（青职学院）站800米"},{"name":"青城翰章和园","product":"小高/洋房","area":"132","price":"18000","total":"230-240万","tag":"M1/M6王家港站100米"},{"name":"瑞源雲玺国际","product":"高层","area":"89/126平","price":"15000-18000（含精装）","total":"89平125万；126平220万","tag":"M1/M6王家港30米"},{"name":"状元城","product":"高层/小高","area":"95/101/126/136平","price":"95平15000含精装其他17000-19600-21000起","total":"143-290万顶楼330-350万","tag":"M6九顶山800米，M1王家港站1.2km"},{"name":"平江学府","product":"高层","area":"98/130/150","price":"16500","total":"160-256万","tag":"M1/M6王家港800米"},{"name":"逸景湾","product":"高层","area":"193/240平","price":"–","total":"379-1250万","tag":"M13积米崖800米"},{"name":"康大玺樾府","product":"洋房/别墅","area":"洋房147/171/189/208别墅247、297","price":"–","total":"洋房270-660万别墅900-2500万","tag":"M13灵山卫站800米"},{"name":"润诚天悦华府","product":"高层","area":"143平样板间/200/223平","price":"–","total":"样板间279万大平层420-520万","tag":"M13积米崖站1.3km"},{"name":"仁和湾德府","product":"小高/高层/洋房","area":"127-180平","price":"11600-14500","total":"160-270万","tag":"M13灵山卫站150米"},{"name":"康大江山樾","product":"别墅","area":"172平/4套样板间","price":"–","total":"208-567万","tag":"M6毛家山站50米"},{"name":"和达云顶","product":"高层/别墅","area":"106-119-165","price":"高层均价9500","total":"90-280万","tag":"M6星海滩路站200米"},{"name":"康大开元府","product":"商铺","area":"70-120平","price":"25000-32000","total":"一铺一价","tag":"M13学院路站1km"},{"name":"建邦樱花科学郡","product":"叠拼","area":"叠拼185","price":"9000","total":"叠拼165万起","tag":"M6河洛埠（中德生态园站）800米"},{"name":"中德绿色佳园","product":"洋房","area":"85-122-140","price":"8500-11500","total":"75-160万","tag":"M6河洛埠（中德生态园站）100米"},{"name":"凯景领盛豪庭","product":"小高/洋房","area":"117-118-123-124-141","price":"12000-13000","total":"140-180万","tag":"M6马家楼站700米"},{"name":"卓越花园","product":"小高/洋房","area":"87-89-90-98-111-115","price":"6600元起","total":"53-80万","tag":"M6马家楼站280米"},{"name":"中交山海大观","product":"高层/小高","area":"115-135-143-160","price":"高层12500 小高14000","total":"140-240","tag":"M6辛屯站400米"},{"name":"青岛院子","product":"别墅","area":"158-170-222","price":"450万起","total":"450-1100万","tag":"M6辛屯站400米"},{"name":"海月星湾","product":"小高","area":"120-150-170","price":"12500","total":"150-230万","tag":"M6灵山湾站100米"},{"name":"灵山湾龙玺","product":"小高/联排","area":"190-215-260-290","price":"小高均价13000；二期联排380万起；三期联排600万起","total":"180-1200万","tag":"M6灵山湾站900米"},{"name":"宏泰雍和府","product":"小高","area":"67/92/107","price":"10500","total":"60-120","tag":"在建M6凤山路站760米"},{"name":"中绿蔚蓝湾","product":"高层","area":"104-118","price":"均价6600","total":"65-80万","tag":"M13世纪大道站1.2km"}]},"school":{"total":25,"items":[{"name":"城发湖畔瑞城","product":"小高/高层","area":"109-117-137-143","price":"1.45-1.75万","total":"155-255万","tag":"实验中学东校区"},{"name":"珠江熙悦","product":"高层","area":"87-117","price":"13000","total":"110-160","tag":"实验中学东校区"},{"name":"珠江熙悦","product":"高层","area":"95-115","price":"毛坯13000；精装15000","total":"110-160","tag":"实验中学东校区"},{"name":"海信墨香居","product":"小高/洋房","area":"143","price":"20500","total":"269-305万","tag":"实验中学"},{"name":"青城翰章和园","product":"小高/洋房","area":"132","price":"18000","total":"230-240万","tag":"实验中学"},{"name":"唐岛湾君汇","product":"高层/小高","area":"150-278","price":"22000-29000","total":"340-900","tag":"珠江路小学东校区；实验中学东校区"},{"name":"中海天空之境","product":"小高/洋房","area":"134-143-169","price":"20500-26000","total":"270-500万","tag":"太行山路二小，四中"},{"name":"中海半山云境","product":"高层/小高","area":"162/185","price":"高层1.8万，小高2.1-2.3万","total":"320-530万","tag":"太行山路小学，四中"},{"name":"海信君悦","product":"高层","area":"230平","price":"20000","total":"顶楼450万","tag":"珠江路小学东校区；实验中学东校区（衡山路中学）"},{"name":"瑞源和苑","product":"高层","area":"119平","price":"15000-16900","total":"183-202万","tag":"富春江路小学，四中"},{"name":"瑞源名嘉荷府","product":"高层","area":"110/130/166/174/199/245/367平","price":"26500-28500","total":"抵205-225-272-380万其他300-1100万","tag":"太行山路小学，四中"},{"name":"状元城","product":"高层/小高","area":"95/101/126/136平","price":"95平15000含精装其他17000-19600-21000起","total":"143-290万顶楼330-350万","tag":"江山路小学，实验中学"},{"name":"平江学府","product":"高层","area":"98/130/150","price":"均价16500","total":"160-256万","tag":"实验中学"},{"name":"瑞源雲玺国际","product":"高层","area":"89/126平","price":"15000-18000（含精装）","total":"89平125万；126平220万","tag":"实验中学"},{"name":"润诚天悦华府","product":"高层","area":"143平样板间/200/223平","price":"–","total":"样板间269万、带车位大平层420-520万","tag":"实验中学"},{"name":"逸景湾","product":"高层","area":"193/240平","price":"–","total":"379-1250万","tag":"实验中学"},{"name":"中交山海大观","product":"高层/小高","area":"115-135-143-167","price":"高层11500 小高12500","total":"110-220","tag":"珠江路小学西校区"},{"name":"灵山湾龙玺","product":"小高/联排","area":"190-215-260-290","price":"小高均价13000；二期联排380万起；三期联排600万起","total":"180-1200万","tag":"西海岸小学/中学部"},{"name":"青岛院子","product":"别墅","area":"158-170-222","price":"450万起","total":"450-1100万","tag":"珠江路小学西校区"},{"name":"海月星湾","product":"小高","area":"120-150-170","price":"12500","total":"150-230万","tag":"西海岸中学"},{"name":"金地华悦","product":"高层/小高","area":"118-131-143-190","price":"12500","total":"125-260万","tag":"三小六中"},{"name":"博观聚星","product":"洋房/小高","area":"106-177","price":"小高11500，洋房15000","total":"120-300万","tag":"兰亭小学、六中分校"},{"name":"城发灵湾瑞城","product":"洋房","area":"109-116-131-143","price":"1.1-1.4万","total":"120-240","tag":"兰亭小学、六中分校"},{"name":"宏泰雍和府","product":"小高","area":"67/92/107","price":"10500","total":"60-120","tag":"海王路小学，文汇中学"},{"name":"中绿蔚蓝湾","product":"高层","area":"104-118","price":"均价6600","total":"65-80万","tag":"兰亭分校，文华中学"}]},"total":77}};
+var otherState={tab:'units',district:'全部'};
+
+function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+function renderUnits(){
+  var d=OTHER_DATA.units;
+  var chips='<div class="other-sub" id="other-chips">'+
+    '<div class="other-chip active" data-odistrict="全部">全部 '+d.total+'</div>'+
+    d.districts.map(function(g){return '<div class="other-chip" data-odistrict="'+escHtml(g.name)+'">'+escHtml(g.name)+' '+g.count+'</div>';}).join('')+
+    '</div>';
+  var groups=d.districts.filter(function(g){return otherState.district==='全部'||g.name===otherState.district;});
+  var body=groups.map(function(g){
+    return '<div class="other-group">'+
+      '<div class="other-group-title"><span>'+escHtml(g.name)+'</span><span class="other-count">'+g.count+' 套</span></div>'+
+      g.items.map(function(u){
+        return '<div class="unit-card">'+
+          '<div class="unit-top"><span class="unit-name">'+escHtml(u.n)+'</span><span class="unit-price">'+escHtml(u.t)+'</span></div>'+
+          '<div class="unit-meta"><span>'+escHtml(u.p)+'</span><span>'+escHtml(u.a)+'㎡</span><span class="mono">'+escHtml(u.no)+'</span></div>'+
+          (u.r?'<div class="unit-remark">'+escHtml(u.r)+'</div>':'')+
+        '</div>';
+      }).join('')+
+    '</div>';
+  }).join('');
+  return chips+(body||'<div class="other-empty">该片区暂无特价房源</div>');
+}
+
+function renderTradeIn(){
+  var d=OTHER_DATA.tradein;
+  var body=d.items.map(function(t){
+    return '<div class="spec-card">'+
+      '<div class="spec-top"><span class="spec-name">'+escHtml(t.name)+'</span><span class="spec-price">'+escHtml(t.price)+'</span></div>'+
+      '<div class="spec-grid">'+
+        '<div><span class="k">商圈</span></div><div class="v">'+escHtml(t.district)+'</div>'+
+        '<div><span class="k">产品</span></div><div class="v">'+escHtml(t.product)+'</div>'+
+        '<div><span class="k">在售面积</span></div><div class="v">'+escHtml(t.area)+'㎡</div>'+
+        '<div><span class="k">总价区间</span></div><div class="v">'+escHtml(t.price)+'</div>'+
+      '</div>'+
+      '<div class="spec-badge badge-trade">🔄 支持置换：'+escHtml(t.supported)+'</div>'+
+    '</div>';
+  }).join('');
+  return body+'<div class="other-note">🔄 以旧换新说明：'+escHtml(d.note)+'</div>';
+}
+
+function specSection(title,icon,cls,cfg){
+  return '<div class="other-sec-title">'+icon+' '+title+'（'+cfg.total+' 个项目）</div>'+
+    cfg.items.map(function(p){
+      return '<div class="spec-card" style="margin:0 12px 8px">'+
+        '<div class="spec-top"><span class="spec-name">'+escHtml(p.name)+'</span><span class="spec-price">'+escHtml(p.price)+'</span></div>'+
+        '<div class="spec-grid">'+
+          '<div><span class="k">产品</span></div><div class="v">'+escHtml(p.product)+'</div>'+
+          '<div><span class="k">面积</span></div><div class="v">'+escHtml(p.area)+'</div>'+
+          '<div><span class="k">总价区间</span></div><div class="v">'+escHtml(p.total)+'</div>'+
+        '</div>'+
+        '<div class="spec-badge '+cls+'">'+escHtml(p.tag)+'</div>'+
+      '</div>';
+    }).join('');
+}
+
+function renderSpecial(){
+  var d=OTHER_DATA.special;
+  return specSection('海景项目合集','🌊','badge-sea',d.sea)+
+         specSection('地铁项目合集','🚇','badge-metro',d.metro)+
+         specSection('学区项目汇总','🎓','badge-school',d.school);
+}
+
+function renderOther(){
+  var el=document.getElementById('other-body');
+  if(!el)return;
+  el.innerHTML=otherState.tab==='units'?renderUnits():otherState.tab==='tradein'?renderTradeIn():renderSpecial();
+  var chips=document.getElementById('other-chips');
+  if(chips){
+    chips.querySelectorAll('.other-chip').forEach(function(c){
+      c.onclick=function(){
+        otherState.district=c.getAttribute('data-odistrict');
+        chips.querySelectorAll('.other-chip').forEach(function(x){x.classList.remove('active')});
+        c.classList.add('active');
+        renderOther();
+      };
+    });
+  }
+}
+
+function initOther(){
+  var oc=document.getElementById('oc-units'); if(oc)oc.textContent=OTHER_DATA.units.total;
+  var ot=document.getElementById('oc-tradein'); if(ot)ot.textContent=OTHER_DATA.tradein.total;
+  var os=document.getElementById('oc-special'); if(os)os.textContent=OTHER_DATA.special.total;
+  var tabs=document.getElementById('other-tabs');
+  if(tabs)tabs.querySelectorAll('.other-tab').forEach(function(t){
+    t.onclick=function(){
+      tabs.querySelectorAll('.other-tab').forEach(function(x){x.classList.remove('active')});
+      t.classList.add('active');
+      otherState.tab=t.getAttribute('data-otab');
+      renderOther();
+      window.scrollTo(0,0);
+    };
+  });
+  renderOther();
+}
+
 // ===== EVENT LISTENERS =====
 document.addEventListener('DOMContentLoaded',function(){
   // Nav
@@ -1653,6 +1817,7 @@ document.addEventListener('DOMContentLoaded',function(){
   // Init
   Lightbox.init();
   SwipeBack.init();
+  initOther();
   initMatch();
   initFilter();
   updateHome();
