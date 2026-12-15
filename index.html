@@ -1639,9 +1639,12 @@ function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){
 
 function renderUnits(){
   var d=OTHER_DATA.units;
+  var cur=otherState.district||'全部';
   var chips='<div class="other-sub" id="other-chips">'+
-    '<div class="other-chip active" data-odistrict="全部">全部 '+d.total+'</div>'+
-    d.districts.map(function(g){return '<div class="other-chip" data-odistrict="'+escHtml(g.name)+'">'+escHtml(g.name)+' '+g.count+'</div>';}).join('')+
+    '<div class="other-chip'+(cur==='全部'?' active':'')+'" data-odistrict="全部">全部 '+d.total+'</div>'+
+    d.districts.map(function(g){
+      return '<div class="other-chip'+(cur===g.name?' active':'')+'" data-odistrict="'+escHtml(g.name)+'">'+escHtml(g.name)+' '+g.count+'</div>';
+    }).join('')+
     '</div>';
   var groups=d.districts.filter(function(g){return otherState.district==='全部'||g.name===otherState.district;});
   var body=groups.map(function(g){
@@ -1706,10 +1709,13 @@ function renderOther(){
   if(chips){
     chips.querySelectorAll('.other-chip').forEach(function(c){
       c.onclick=function(){
-        otherState.district=c.getAttribute('data-odistrict');
-        chips.querySelectorAll('.other-chip').forEach(function(x){x.classList.remove('active')});
-        c.classList.add('active');
+        var v=c.getAttribute('data-odistrict');
+        if(otherState.district===v)return;
+        var keepScroll=chips.scrollLeft;
+        otherState.district=v;
         renderOther();
+        var nc=document.getElementById('other-chips');
+        if(nc)nc.scrollLeft=keepScroll;
       };
     });
   }
